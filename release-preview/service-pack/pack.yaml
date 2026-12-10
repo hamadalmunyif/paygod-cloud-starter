@@ -1,0 +1,28 @@
+api_version: "paygod/v1"
+kind: Pack
+metadata:
+  name: "service-acceptance-research"
+  version: "0.1.0"
+  description: "Public synthetic service demo; never payment authorization."
+  maintainer: "PayGod research"
+  tags: ["research", "synthetic"]
+spec:
+  inputs:
+    - name: "service"
+      type: "observation"
+      source: "synthetic-service-research"
+      schema:
+        type: "object"
+        additionalProperties: false
+        required: ["source_sha256", "subject", "revision", "amount_minor"]
+        properties:
+          source_sha256: { type: "string", pattern: "^[a-f0-9]{64}$" }
+          subject: { type: "string" }
+          revision: { type: "integer", minimum: 1 }
+          amount_minor: { type: "integer", minimum: 1 }
+  policy:
+    rules:
+      - name: "deny-service-research-only"
+        condition: "input.service.revision >= 1"
+        decision: "deny"
+        reason: "Synthetic service evidence admitted; no payment permission."
