@@ -1,4 +1,4 @@
-import json, hashlib, os, sys, subprocess, tempfile
+import base64, json, hashlib, os, sys, subprocess, tempfile
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -35,11 +35,20 @@ def evaluate(request):
             if len(decisions)!=1 or decisions[0]["verdict"]!="deny" or decisions[0]["rule_name"]!="deny-service-research-only" or decisions[0]["input_hash"]!=receipt["input"]["canonical_hash"]: raise ValueError("decision")
             pin=hashlib.sha256(raw_receipt).hexdigest()
             run([sys.executable,str(kernel/"tools/verify_portable_evidence.py"),str(out),"--expect-receipt-sha256",pin])
-            return 200,dict(base,status="RESEARCH_DENY",kernel_executed=True,verdict="deny",rule=decisions[0]["rule_name"],receipt_sha256=pin,receipt=receipt)
+            return 200,dict(base,status="RESEARCH_DENY",kernel_executed=True,verdict="deny",rule=decisions[0]["rule_name"],receipt_sha256=pin,receipt=receipt,receipt_base64=base64.b64encode(raw_receipt).decode('ascii'))
     except Exception:
         return 503,dict(base,status="UNAVAILABLE",kernel_executed=None,receipt=None)
 
 class Handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        assets={"/":"index.html","/index.html":"index.html","/integrations.json":"integrations.json","/solutions.json":"solutions.json"}
+        if self.path not in assets:
+            self.send_error(404); return
+        body=(HERE/assets[self.path]).read_bytes()
+        self.send_response(200)
+        self.send_header("Content-Type","text/html; charset=utf-8" if assets[self.path].endswith(".html") else "application/json")
+        self.send_header("Content-Length",str(len(body)))
+        self.end_headers(); self.wfile.write(body)
     def do_POST(self):
         if self.path!="/api/release/check":
             self.send_error(404); return
