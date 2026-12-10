@@ -36,3 +36,36 @@ jobs:
           assert len(body["receipt_sha256"]) == 64
           print("VERIFIED_KERNEL_RECEIPT", body["receipt_sha256"])
           PY
+      - name: HTTP product smoke test
+        env:
+          PAYGOD_KERNEL_DIR: /tmp/paygod-kernel
+          PAYGOD_CLI: /tmp/paygod-cli/PayGod.Cli
+        run: |
+          cd release-preview
+          /tmp/paygod-venv/bin/python - <<'PY'
+          import threading, urllib.request, json, hashlib, base64
+          from release_api import Handler, ThreadingHTTPServer
+          server=ThreadingHTTPServer(("127.0.0.1",0),Handler)
+          thread=threading.Thread(target=server.serve_forever,daemon=True)
+          thread.start()
+          url="http://127.0.0.1:"+str(server.server_port)
+          try:
+              for path in ("/","/integrations.json","/solutions.json"):
+                  with urllib.request.urlopen(url+path,timeout=10) as r:
+                      assert r.status==200 and r.read()
+              def check(fixture):
+                  req=urllib.request.Request(url+"/api/release/check",data=json.dumps({"fixture_id":fixture}).encode(),headers={"Content-Type":"application/json"})
+                  with urllib.request.urlopen(req,timeout=120) as r:
+                      return json.load(r)
+              missing=check("missing-acceptance")
+              assert missing["status"]=="WITHHELD_NOT_RUN" and missing["receipt"] is None
+              complete=check("complete")
+              assert complete["status"]=="RESEARCH_DENY"
+              raw=base64.b64decode(complete["receipt_base64"],validate=True)
+              assert hashlib.sha256(raw).hexdigest()==complete["receipt_sha256"]
+              assert json.loads(raw)==complete["receipt"]
+              print("HTTP_RECEIPT_VERIFIED",complete["receipt_sha256"])
+          finally:
+              server.shutdown()
+              server.server_close()
+          PY
