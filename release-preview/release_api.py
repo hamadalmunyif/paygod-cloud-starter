@@ -1,4 +1,4 @@
-import base64, json, hashlib, os, sys, subprocess, tempfile
+import io, zipfile, base64, json, hashlib, os, sys, subprocess, tempfile
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -35,7 +35,16 @@ def evaluate(request):
             if len(decisions)!=1 or decisions[0]["verdict"]!="deny" or decisions[0]["rule_name"]!="deny-service-research-only" or decisions[0]["input_hash"]!=receipt["input"]["canonical_hash"]: raise ValueError("decision")
             pin=hashlib.sha256(raw_receipt).hexdigest()
             run([sys.executable,str(kernel/"tools/verify_portable_evidence.py"),str(out),"--expect-receipt-sha256",pin])
-            return 200,dict(base,status="RESEARCH_DENY",kernel_executed=True,verdict="deny",rule=decisions[0]["rule_name"],receipt_sha256=pin,receipt=receipt,receipt_base64=base64.b64encode(raw_receipt).decode('ascii'))
+            archive=io.BytesIO()
+            with zipfile.ZipFile(archive,"w",compression=zipfile.ZIP_DEFLATED) as z:
+                for p in sorted(out.rglob("*")):
+                    if p.is_file() and not p.is_symlink():
+                        z.write(p,"bundle/"+p.relative_to(out).as_posix())
+                z.writestr("source.json",raw)
+                z.writestr("input.json",staged.read_bytes())
+                z.writestr("receipt.sha256",pin+"\n")
+                z.writestr("README.txt","Synthetic research only. No payment authority. Receipt pin is producer supplied, not an independent commitment. Verify bundle with pinned Kernel verifier.\n")
+            return 200,dict(base,status="RESEARCH_DENY",kernel_executed=True,verdict="deny",rule=decisions[0]["rule_name"],receipt_sha256=pin,receipt=receipt,receipt_base64=base64.b64encode(raw_receipt).decode('ascii'),bundle_base64=base64.b64encode(archive.getvalue()).decode('ascii'))
     except Exception:
         return 503,dict(base,status="UNAVAILABLE",kernel_executed=None,receipt=None)
 
