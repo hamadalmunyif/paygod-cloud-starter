@@ -65,6 +65,30 @@ jobs:
               assert hashlib.sha256(raw).hexdigest()==complete["receipt_sha256"]
               assert json.loads(raw)==complete["receipt"]
               print("HTTP_RECEIPT_VERIFIED",complete["receipt_sha256"])
+              import io, zipfile, tempfile, pathlib, subprocess, sys
+              with tempfile.TemporaryDirectory() as tmp:
+                  root=pathlib.Path(tmp)
+                  with zipfile.ZipFile(io.BytesIO(base64.b64decode(complete["bundle_base64"],validate=True))) as z:
+                      z.extractall(root)
+                  pin=complete["receipt_sha256"]
+                  assert (root/"receipt.sha256").read_text().strip()==pin
+                  assert (root/"bundle/receipt.json").read_bytes()==raw
+                  verify=[sys.executable,"/tmp/paygod-kernel/tools/verify_portable_evidence.py",str(root/"bundle"),"--expect-receipt-sha256",pin]
+                  subprocess.run(verify,check=True)
+                  sys.path.insert(0,"/tmp/paygod-kernel/tools")
+                  from canonical_json import canonical_json
+                  def bound():
+                      source=(root/"source.json").read_bytes()
+                      inp=json.loads((root/"input.json").read_bytes())
+                      return hashlib.sha256(source).hexdigest()==inp["service"]["source_sha256"] and hashlib.sha256(canonical_json(inp)).hexdigest()==complete["receipt"]["input"]["canonical_hash"]
+                  assert bound()
+                  source=root/"source.json"
+                  source.write_bytes(source.read_bytes()+b" ")
+                  assert not bound()
+                  ledger=root/"bundle/ledger.jsonl"
+                  ledger.write_bytes(ledger.read_bytes()+b" ")
+                  assert subprocess.run(verify).returncode!=0
+                  print("RECIPIENT_BUNDLE_MUTATION_REJECTED")
           finally:
               server.shutdown()
               server.server_close()
