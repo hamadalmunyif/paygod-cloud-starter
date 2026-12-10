@@ -1,6 +1,6 @@
 {
   "version": "0.1",
-  "status": "proposed_not_implemented",
+  "status": "implemented_synthetic_sandbox",
   "operation": "POST /api/release/check",
   "scope": "synthetic service acceptance only",
   "request": {
@@ -17,7 +17,9 @@
       "verdict": "deny",
       "rule": "deny-service-research-only",
       "receipt_sha256": "actual kernel receipt digest",
-      "authority": "NONE"
+      "authority": "NONE",
+      "bundle_base64": "ZIP containing original Kernel output, source, input and producer-supplied receipt pin",
+      "receipt_base64": "original receipt bytes"
     },
     "UNAVAILABLE": {
       "kernel_executed": null,
@@ -33,5 +35,10 @@
     "isolated output directory",
     "verify actual receipt before returning",
     "no fabricated receipt on failure"
-  ]
+  ],
+  "verification": {
+    "integrity": "tested",
+    "issuer_authenticity": "not_verified",
+    "settlement": "NOT_EVALUATED"
+  }
 }
