@@ -76,11 +76,11 @@ jobs:
                   verify=[sys.executable,"/tmp/paygod-kernel/tools/verify_portable_evidence.py",str(root/"bundle"),"--expect-receipt-sha256",pin]
                   subprocess.run(verify,check=True)
                   sys.path.insert(0,"/tmp/paygod-kernel/tools")
-                  from canonical_json import canonical_json
+                  from verify_portable_evidence import canonical_json
                   def bound():
                       source=(root/"source.json").read_bytes()
                       inp=json.loads((root/"input.json").read_bytes())
-                      return hashlib.sha256(source).hexdigest()==inp["service"]["source_sha256"] and hashlib.sha256(canonical_json(inp)).hexdigest()==complete["receipt"]["input"]["canonical_hash"]
+                      return hashlib.sha256(source).hexdigest()==inp["service"]["source_sha256"] and hashlib.sha256(canonical_json(inp).encode('utf-8')).hexdigest()==complete["receipt"]["input"]["canonical_hash"]
                   assert bound()
                   source=root/"source.json"
                   source.write_bytes(source.read_bytes()+b" ")
