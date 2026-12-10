@@ -1,0 +1,38 @@
+name: Release preview
+on:
+  push:
+    branches: [product/release-experience]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - run: python3 -m unittest discover -s release-preview -v
+      - name: Fetch pinned Kernel
+        run: |
+          git init /tmp/paygod-kernel
+          git -C /tmp/paygod-kernel fetch --depth=1 https://github.com/hamadalmunyif/paygod-kernel-mvp.git 8e1728dc8467964abef0e32967fea6f1bdf001f4
+          git -C /tmp/paygod-kernel checkout --detach FETCH_HEAD
+          python3 -m venv /tmp/paygod-venv
+          /tmp/paygod-venv/bin/pip install -r /tmp/paygod-kernel/tools/requirements.txt
+          dotnet publish /tmp/paygod-kernel/src/PayGod.Cli/PayGod.Cli.csproj -c Release -o /tmp/paygod-cli
+      - name: Real Kernel API integration
+        env:
+          PAYGOD_KERNEL_DIR: /tmp/paygod-kernel
+          PAYGOD_CLI: /tmp/paygod-cli/PayGod.Cli
+        run: |
+          cd release-preview
+          /tmp/paygod-venv/bin/python - <<'PY'
+          from release_api import evaluate
+          code, body = evaluate({"fixture_id":"complete"})
+          assert code == 200 and body["status"] == "RESEARCH_DENY", body
+          assert body["kernel_executed"] is True and body["receipt"] is not None
+          assert len(body["receipt_sha256"]) == 64
+          print("VERIFIED_KERNEL_RECEIPT", body["receipt_sha256"])
+          PY
