@@ -1,0 +1,50 @@
+{
+  "status": "illustrative_only",
+  "product": "PayGod Release",
+  "solutions": [
+    {
+      "id": "agent-service",
+      "goal": "Evaluate agent service acceptance",
+      "integrations": [
+        "virtuals",
+        "aer1",
+        "circle"
+      ],
+      "required": [
+        "execution",
+        "report",
+        "acceptance"
+      ]
+    },
+    {
+      "id": "agent-purchase",
+      "goal": "Evaluate authorized purchase conditions",
+      "integrations": [
+        "google-ap2",
+        "amep",
+        "apaf1"
+      ],
+      "required": [
+        "mandate",
+        "order",
+        "current_policy"
+      ]
+    },
+    {
+      "id": "continuity",
+      "goal": "Evaluate commercial evidence continuity",
+      "integrations": [
+        "ccs",
+        "amep"
+      ],
+      "required": [
+        "commitment",
+        "subject_binding",
+        "current_revision"
+      ]
+    }
+  ],
+  "missing": "WITHHELD_NOT_RUN",
+  "authority": "NONE",
+  "settlement": "NOT_EVALUATED"
+}
