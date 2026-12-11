@@ -1,0 +1,69 @@
+{
+  "status": "research_catalog_not_live",
+  "integrations": [
+    {
+      "id": "google-ap2",
+      "name": "Google AP2",
+      "role": "mandate",
+      "status": "research",
+      "live": false,
+      "partner": false
+    },
+    {
+      "id": "amep",
+      "name": "AMEP",
+      "role": "mandate evidence",
+      "status": "baseline tested internally",
+      "live": false,
+      "partner": false
+    },
+    {
+      "id": "aer1",
+      "name": "AER-1",
+      "role": "execution evidence",
+      "status": "planned",
+      "live": false,
+      "partner": false
+    },
+    {
+      "id": "apaf1",
+      "name": "APAF-1",
+      "role": "policy outcome",
+      "status": "planned",
+      "live": false,
+      "partner": false
+    },
+    {
+      "id": "ccs",
+      "name": "CCS",
+      "role": "continuity",
+      "status": "planned",
+      "live": false,
+      "partner": false
+    },
+    {
+      "id": "circle",
+      "name": "Circle",
+      "role": "settlement",
+      "status": "planned",
+      "live": false,
+      "partner": false
+    },
+    {
+      "id": "virtuals",
+      "name": "Virtuals ACP",
+      "role": "service workflow",
+      "status": "research",
+      "live": false,
+      "partner": false
+    },
+    {
+      "id": "mcp",
+      "name": "MCP",
+      "role": "developer access",
+      "status": "planned",
+      "live": false,
+      "partner": false
+    }
+  ]
+}

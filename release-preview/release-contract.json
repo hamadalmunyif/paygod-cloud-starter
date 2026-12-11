@@ -1,0 +1,44 @@
+{
+  "version": "0.1",
+  "status": "implemented_synthetic_sandbox",
+  "operation": "POST /api/release/check",
+  "scope": "synthetic service acceptance only",
+  "request": {
+    "fixture_id": "allowlisted server-owned fixture identifier"
+  },
+  "responses": {
+    "WITHHELD_NOT_RUN": {
+      "kernel_executed": false,
+      "receipt": null,
+      "authority": "NONE"
+    },
+    "RESEARCH_DENY": {
+      "kernel_executed": true,
+      "verdict": "deny",
+      "rule": "deny-service-research-only",
+      "receipt_sha256": "actual kernel receipt digest",
+      "authority": "NONE",
+      "bundle_base64": "ZIP containing original Kernel output, source, input and producer-supplied receipt pin",
+      "receipt_base64": "original receipt bytes"
+    },
+    "UNAVAILABLE": {
+      "kernel_executed": null,
+      "receipt": null,
+      "authority": "NONE"
+    }
+  },
+  "settlement": "NOT_EVALUATED",
+  "requirements": [
+    "server-owned pinned policy and fixture",
+    "strict admission before execution",
+    "no caller supplied paths or commands",
+    "isolated output directory",
+    "verify actual receipt before returning",
+    "no fabricated receipt on failure"
+  ],
+  "verification": {
+    "integrity": "tested",
+    "issuer_authenticity": "not_verified",
+    "settlement": "NOT_EVALUATED"
+  }
+}
